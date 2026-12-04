@@ -4,7 +4,7 @@
     <div class="sp:flex sp:flex-wrap sp:-m-3">
         {% for category in categories %}
             {% if not category.articles.isEmpty() %}
-            <div class="sp:w-full sp:p-3 sp:md:w-1/2">
+            <div class="sp:w-full sp:p-3 sp:@md:w-1/2">
                 <a class='sp-category-title sp:block sp:px-3 sp:py-1.5 sp:mb-3 sp:bg-secondary sp:shadow sp:rounded sp:hover:bg-tertiary'
                    href='{{ category.frontend_url }}'>
                     <i class="fa-solid fa-folder-open"></i>&nbsp; {{ category.name }} ({{ category.count }})

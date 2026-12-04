@@ -11,7 +11,7 @@
 
     <h2>{{ Lang.get('user.two_fa') }}</h2>
 
-    {{ form_open({'route': 'user.login.twofa', 'method': 'POST', 'class': 'validate sp:w-full sp:m-auto sp:md:w-2/3 sp:xl:w-1/2'}) }}
+    {{ form_open({'route': 'user.login.twofa', 'method': 'POST', 'class': 'validate sp:w-full sp:m-auto sp:@md:w-2/3 sp:@xl:w-1/2'}) }}
 
         {{ form_hidden('email', email) }}
         {{ form_hidden('twofa_token', twofa_token) }}

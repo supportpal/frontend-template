@@ -31,9 +31,9 @@
     {% else %}
 
         {% if isModuleEnabled('Ticket') %}
-            <div class="sp:flex sp:flex-wrap sp:-m-3 sp:lg:flex-nowrap {% if not types.isEmpty() %}sp:mb-6{% endif %}">
+            <div class="sp:flex sp:flex-wrap sp:-m-3 sp:@lg:flex-nowrap {% if not types.isEmpty() %}sp:mb-6{% endif %}">
                 <a href="{{ route('ticket.frontend.ticket.createStep1') }}"
-                   class="sp:w-full sp:px-6 sp:py-3 sp:m-3 sp:bg-secondary sp:rounded sp:shadow sp:lg:w-1/2">
+                   class="sp:w-full sp:px-6 sp:py-3 sp:m-3 sp:bg-secondary sp:rounded sp:shadow sp:@lg:w-1/2">
                     <div class="sp-dashboard-section sp:flex sp:items-center sp:h-full">
                         <div class="sp-icon sp:flex-none sp:me-6">
                             <i class="fa-solid fa-envelope-open-text sp:text-5xl" alt="{{ Lang.get('core.submit_ticket') }}"></i>
@@ -46,7 +46,7 @@
                 </a>
                 {% if not auth_check() and Config.get('channel.web.settings.unauthenticated_users') %}
                     <a href="{{ route('ticket.frontend.track') }}"
-                       class="sp:w-full sp:px-6 sp:py-3 sp:m-3 sp:bg-secondary sp:rounded sp:shadow sp:lg:w-1/2">
+                       class="sp:w-full sp:px-6 sp:py-3 sp:m-3 sp:bg-secondary sp:rounded sp:shadow sp:@lg:w-1/2">
                         <div class="sp-dashboard-section sp:flex sp:items-center">
                             <div class="sp-icon sp:flex-none sp:me-6">
                                 <i class="fa-solid fa-binoculars sp:text-5xl" alt="{{ Lang.get('core.track_ticket') }}"></i>
@@ -59,7 +59,7 @@
                     </a>
                 {% elseif auth_check() %}
                     <a href="{{ route('ticket.frontend.ticket.index') }}"
-                       class="sp:w-full sp:px-6 sp:py-3 sp:m-3 sp:bg-secondary sp:rounded sp:shadow sp:lg:w-1/2">
+                       class="sp:w-full sp:px-6 sp:py-3 sp:m-3 sp:bg-secondary sp:rounded sp:shadow sp:@lg:w-1/2">
                         <div class="sp-dashboard-section sp:flex sp:items-center">
                             <div class="sp-icon sp:flex-none sp:me-6">
                                 <i class="fa-solid fa-binoculars sp:text-5xl" alt="{{ Lang.get('core.track_ticket') }}"></i>

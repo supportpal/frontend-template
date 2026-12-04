@@ -133,7 +133,7 @@
 
             <div class="sp:flex sp:flex-wrap-reverse sp:min-w-0 sp:lg:flex-nowrap">
 
-                <div class="sp-content sp:grow sp:w-full sp:overflow-hidden sp:lg:w-auto">
+                <div class="sp:@container sp-content sp:grow sp:w-full sp:overflow-hidden sp:lg:w-auto">
 
                     {{ View.fireHook('frontend.content_start') }}
 
@@ -147,11 +147,13 @@
                         <div class="sp-alert sp:hidden" id="js-message-box"></div>
 
                         {% if Session.has('success') %}
-                            <div class="sp-alert sp-alert-success">{{ Session.get('success')|raw }}</div>
-                        {% elseif Session.has('error') %}
-                            <div class="sp-alert sp-alert-error">{{ Session.get('error')|raw }}</div>
-                        {% elseif Session.has('warning') %}
-                            <div class="sp-alert sp-alert-warning">{{ Session.get('warning')|raw }}</div>
+                            <div class="sp-alert sp-alert-success">{{ Session.get('success') }}</div>
+                        {% endif %}
+                        {% if Session.has('error') %}
+                            <div class="sp-alert sp-alert-error">{{ Session.get('error') }}</div>
+                        {% endif %}
+                        {% if Session.has('warning') %}
+                            <div class="sp-alert sp-alert-warning">{{ Session.get('warning') }}</div>
                         {% endif %}
 
                         {% if errors|default is not empty and errors.count() %}

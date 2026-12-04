@@ -76,10 +76,10 @@
             $('.leave-organisation').on('click', function() {
                 var params = {
                     translationKeys: {
-                        title: '{{ Lang.get('messages.leave_record', {'record': Lang.choice('user.organisation', 1)}) }}',
-                        warning: '{{ Lang.get('messages.leave_record_warn', {'record': Lang.choice('user.organisation', 1) }) }}',
-                        confirmButton: '{{ Lang.get('general.yes') }}',
-                        cancelButton: '{{ Lang.get('general.no') }}'
+                        title: '{{ Lang.get('messages.leave_record', {'record': Lang.choice('user.organisation', 1)})|e('js') }}',
+                        warning: '{{ Lang.get('messages.leave_record_warn', {'record': Lang.choice('user.organisation', 1) })|e('js') }}',
+                        confirmButton: '{{ Lang.get('general.yes')|e('js') }}',
+                        cancelButton: '{{ Lang.get('general.no')|e('js') }}'
                     }
                 };
                 (new deleteAlert(params))

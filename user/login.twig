@@ -9,13 +9,13 @@
 
 {% block content %}
 
-    {% if not Session.has('error') and Session.has('social_metadata') %}
+    {% if not Session.has('error') and Session.has('social_metadata') and Session.has('social_metadata_user_id') %}
         <div class="sp-alert">
             {{ Lang.get('user.social_linking_login') }}
         </div>
     {% endif %}
 
-    {{ form_open({'route': 'user.login', 'method': 'post', 'class': 'validate sp:w-full sp:m-auto sp:md:w-2/3 sp:xl:w-1/2'}) }}
+    {{ form_open({'route': 'user.login', 'method': 'post', 'class': 'validate sp:w-full sp:m-auto sp:@md:w-2/3 sp:@xl:w-1/2'}) }}
 
         {% if intended_url is not null %}
             {{ form_hidden('back', intended_url) }}

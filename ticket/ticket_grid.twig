@@ -7,79 +7,115 @@
     {{ Lang.choice('ticket.ticket', 2) }}
 {% endblock %}
 
-{% block content %}
+{% set unresolved = constant('App\\Modules\\Ticket\\Controllers\\Datatables\\TicketController::STATUS_UNRESOLVED') %}
+{% set resolved = constant('App\\Modules\\Ticket\\Controllers\\Datatables\\TicketController::STATUS_RESOLVED') %}
+{% set all = constant('App\\Modules\\Ticket\\Controllers\\Datatables\\TicketController::STATUS_ALL') %}
+{# Show unresolved tickets by default, unless there aren't any. #}
+{% set statusFilter = parameters.tab ?? (unresolved_count > 0 ? unresolved : all) %}
+{% set selectedStatuses = parameters.status|default ? parameters.status|split(',') : [] %}
+{% set selectedDepartments = parameters.department|default ? parameters.department|split(',') : [] %}
+{% set selectedPriorities = parameters.priority|default ? parameters.priority|split(',') : [] %}
+{% set opened = [parameters.opened_start|default, parameters.opened_end|default] %}
+{% set lastActivity = [parameters.last_activity_start|default, parameters.last_activity_end|default] %}
+{% set filtersOpen = selectedDepartments is not empty or selectedPriorities is not empty or selectedStatuses is not empty or opened|join is not empty or lastActivity|join is not empty %}
 
-    <a href="{{ route('ticket.frontend.ticket.createStep1') }}" class="sp-button sp-button-submit sp:mb-6">
-        <i class="fa-solid fa-plus"></i>&nbsp; {{ Lang.get('core.submit_ticket') }}
-    </a>
-
-    <div class="sp-filter-results sp:hidden">
-        <h3>{{ Lang.get('general.filter_results') }}</h3>
-
-        <div class="sp:table">
-            <div class="sp:table-row">
-                <label>{{ Lang.get('general.number') }}:</label>
-                <div id="filter_number"></div>
-            </div>
-            <div class="sp:table-row">
-                <label>{{ Lang.get('general.subject') }}:</label>
-                <div id="filter_subject"></div>
-            </div>
-            <div class="sp:table-row">
-                <label>{{ Lang.choice('ticket.department', 1) }}:</label>
-                <div id="filter_department"></div>
-            </div>
-            <div class="sp:table-row">
-                <label>{{ Lang.choice('general.status', 1) }}:</label>
-                <div id="filter_status">
-                    <select class="yadcf-filter">
-                        <option value="{{ constant('App\\Modules\\Ticket\\Controllers\\Datatables\\TicketController::STATUS_ANY') }}">{{ Lang.get('general.select_value') }}</option>
-                        <optgroup label="{{ Lang.get('general.filter') }}">
-                            <option value="{{ constant('App\\Modules\\Ticket\\Controllers\\Datatables\\TicketController::STATUS_UNRESOLVED') }}">{{ Lang.get('ticket.unresolved') }}</option>
-                            <option value="{{ constant('App\\Modules\\Ticket\\Controllers\\Datatables\\TicketController::STATUS_RESOLVED') }}">{{ Lang.get('ticket.resolved') }}</option>
-                        </optgroup>
-                        <optgroup label="{{ Lang.choice('general.status', 2) }}">
-                            {% for status in statuses %}
-                                <option value="{{ status.id }}">{{ status.name }}</option>
-                            {% endfor %}
-                        </optgroup>
-                    </select>
-                </div>
-            </div>
-            <div class="sp:table-row">
-                <label>{{ Lang.get('ticket.submitted') }}:</label>
-                <div>
-                    <button class="sp-action sp-filter-datepicker" data-active="0" data-column="4">
-                        <i class="fa-solid fa-calendar"></i>
-                        <span class="sp:hidden sp:xs:inline">
-                        &nbsp;<span class="sp-filter-datepicker-text">{{ Lang.get('general.date') }}</span>
-                    </span>
-                    </button>
-                </div>
-            </div>
-            <div class="sp:table-row">
-                <label>{{ Lang.get('ticket.last_reply') }}:</label>
-                <div>
-                    <button class="sp-action sp-filter-datepicker" data-active="0" data-column="5">
-                        <i class="fa-solid fa-calendar"></i>
-                        <span class="sp:hidden sp:xs:inline">
-                        &nbsp;<span class="sp-filter-datepicker-text">{{ Lang.get('general.date') }}</span>
-                    </span>
-                    </button>
-                </div>
-            </div>
+{% macro date_filter(id, label, name, range) %}
+    <div class="sp:grow sp:basis-64">
+        <label for="{{ id }}" class="sp-description sp:font-bold">{{ label }}</label>
+        <div class="sp:flex sp:mt-1">
+            <input type="text" id="{{ id }}" class="sp-filter-datepicker sp:w-full {% if range|join is not empty %}sp:rounded-e-none{% endif %}" data-name="{{ name }}"
+                   data-start="{{ range[0] }}" data-end="{{ range[1] }}" placeholder="{{ Lang.get('general.any_time') }}"
+                   value="{{ range|join is not empty ? range|join(Lang.get('general.range_separator')) }}" autocomplete="off" readonly />
+            <button type="button" class="sp-filter-clear sp-button sp-button-sm sp:flex-none sp:rounded-s-none {% if range|join is empty %}sp:hidden{% endif %}" title="{{ Lang.get('general.clear') }}" aria-label="{{ Lang.get('general.clear') }}">
+                <i class="fa-solid fa-times"></i>
+            </button>
         </div>
     </div>
+{% endmacro %}
 
-	{{ table.render()|raw }}
+{% macro select_filter(id, label, items, selected, withColour, class = '', attributes = {}) %}
+    <div class="sp:grow sp:basis-64 {{ class }}" {% for name, value in attributes %}{{ name }}="{{ value }}" {% endfor %}>
+        <label for="{{ id }}" class="sp-description sp:font-bold">{{ label }}</label>
+        <div class="sp:flex sp:mt-1">
+            <select id="{{ id }}" class="sp-filter-select" multiple placeholder="{{ Lang.get('general.any') }}" aria-label="{{ label }}">
+                {% for item in items %}
+                    <option value="{{ item.id }}" {% if item.id ~ '' in selected %}selected{% endif %}
+                            {% if withColour %}data-data='{{ {'value': item.id ~ '', 'text': item.name, 'colour': item.colour, 'colour_text': item.colour_text}|json_encode(constant('JSON_FORCE_OBJECT')) }}'{% endif %}>{{ item.name }}</option>
+                {% endfor %}
+            </select>
+            <button type="button" class="sp-filter-clear sp-button sp-button-sm sp:flex-none sp:rounded-s-none {% if selected is empty %}sp:hidden{% endif %}" title="{{ Lang.get('general.clear') }}" aria-label="{{ Lang.get('general.clear') }}">
+                <i class="fa-solid fa-times"></i>
+            </button>
+        </div>
+    </div>
+{% endmacro %}
+
+{% block content %}
+
+    <ul class="sp-tabs sp-status-tabs" role="tablist">
+        <li {% if statusFilter == unresolved %}class="sp-active"{% endif %} data-status="{{ unresolved }}">
+            <a href="#" role="tab">
+                {{ Lang.get('ticket.unresolved') }}
+                {% if unresolved_count > 0 %}<span class="sp-badge">{{ unresolved_count }}</span>{% endif %}
+            </a>
+        </li>
+        <li {% if statusFilter == resolved %}class="sp-active"{% endif %} data-status="{{ resolved }}">
+            <a href="#" role="tab">{{ Lang.get('ticket.resolved') }}</a>
+        </li>
+        <li {% if statusFilter == all %}class="sp-active"{% endif %} data-status="{{ all }}">
+            <a href="#" role="tab">{{ Lang.get('ticket.all_tickets') }}</a>
+        </li>
+    </ul>
+
+    <div class="sp:flex sp:flex-wrap sp:gap-4 sp:mb-4">
+        <div class="sp:flex sp:grow">
+            <div class="sp-search sp:grow">
+                <form class="sp-ticket-search" role="search">
+                    <input type="search" id="filter_search" class="sp:rounded-e-none" value="{{ parameters.search|default }}" placeholder="{{ Lang.get('general.search') }}" aria-label="{{ Lang.get('general.search') }}" />
+                </form>
+            </div>
+
+            <button type="button" class="sp-button sp-filter-toggle sp:flex-none sp:rounded-s-none {% if filtersOpen %}sp:bg-tertiary{% endif %}" aria-expanded="{{ filtersOpen ? 'true' : 'false' }}"
+                    title="{{ Lang.get('general.filter_results') }}" aria-label="{{ Lang.get('general.filter_results') }}">
+                <i class="fa-solid fa-filter"></i>
+            </button>
+        </div>
+
+        <a href="{{ route('ticket.frontend.ticket.createStep1') }}" class="sp-button sp-button-submit sp:flex-none">
+            <i class="fa-solid fa-plus"></i>&nbsp; {{ Lang.get('core.submit_ticket') }}
+        </a>
+    </div>
+
+    <div class="sp-more-filters sp:flex sp:flex-wrap sp:items-end sp:gap-4 sp:mb-4 {% if not filtersOpen %}sp:hidden{% endif %}">
+        {{ _self.select_filter('filter_status', Lang.choice('general.status', 1), statuses, selectedStatuses, true,
+            'sp-status-filter' ~ (statusFilter == resolved ? ' sp:hidden'),
+            {'data-unresolved': unresolved, 'data-resolved': resolved, 'data-resolved-status': resolved_status}) }}
+
+        {% if departments|length > 1 %}
+            {{ _self.select_filter('filter_department', Lang.choice('ticket.department', 1), departments, selectedDepartments, false) }}
+        {% endif %}
+
+        {% if priorities is not empty %}
+            {{ _self.select_filter('filter_priority', Lang.choice('ticket.priority', 1), priorities, selectedPriorities, true) }}
+        {% endif %}
+
+        {# Takes up the space of two filters, so they line up in columns with the others. #}
+        <div class="sp:flex sp:flex-wrap sp:gap-4 sp:grow-2 sp:basis-132">
+            {{ _self.date_filter('filter_opened', Lang.get('general.opened'), 'opened', opened) }}
+            {{ _self.date_filter('filter_last_activity', Lang.get('core.last_activity'), 'last_activity', lastActivity) }}
+        </div>
+
+        <a href="#" class="sp-clear-filters sp:py-2 {% if not filtersOpen %}sp:hidden{% endif %}">{{ Lang.get('general.clear_filters') }}</a>
+    </div>
+
+    {{ table.render()|raw }}
 
 {% endblock %}
 
 {% block scripts_footer %}
     <script src="{{ asset_rev('resources/assets/libs/datatables/js/jquery.dataTables.min.js') }}"></script>
     <script src="{{ asset_rev('resources/assets/libs/daterangepicker/js/daterangepicker.min.js') }}"></script>
-    <script src="{{ asset_rev('resources/assets/operator/js/datefiltering.js') }}"></script>
-    {{ table.script()|raw }}
-
     <script src="{{ asset_rev('resources/assets/frontend/js/ticketgrid.js') }}"></script>
+
+    {{ table.script()|raw }}
 {% endblock %}

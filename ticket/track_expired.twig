@@ -1,0 +1,31 @@
+{% extends parent_template %}
+
+{% block title %}{{ Lang.get('ticket.track_ticket') }}{% endblock %}
+
+{% block breadcrumb %}
+    {{ parent() }}
+    {{ Lang.get('ticket.track_ticket') }}
+{% endblock %}
+
+{% block content %}
+
+    <div class="sp:w-full sp:m-auto sp:@md:w-2/3 sp:@xl:w-1/2">
+
+        <h2>{{ Lang.get('ticket.track_expired') }}</h2>
+
+        <p>{{ Lang.get('ticket.track_expired_desc', {'email': '<strong>' ~ email|e ~ '</strong>', 'number': '<strong>#' ~ number|e ~ '</strong>'})|raw }}</p>
+
+        {{ form_open({'route': 'ticket.frontend.track.expired', 'method': 'post'}) }}
+            {{ form_hidden('token', token) }}
+            {{ form_submit(Lang.get('ticket.track_request_link')) }}
+        {{ form_close() }}
+
+        <hr />
+
+        <div class="sp:text-center">
+            <a href="{{ route('ticket.frontend.track') }}">{{ Lang.get('ticket.track_change_details') }}</a>
+        </div>
+
+    </div>
+
+{% endblock %}

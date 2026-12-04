@@ -2,7 +2,6 @@
       action="{{ route('ticket.frontend.message.store') }}"
       method="post"
       data-ajax="ajax">
-    {{ form_hidden('send_email_to_users', 1) }}
     {{ form_hidden('ticket_number', ticket.number) }}
     {% if Request.has('token') %}
         {{ form_hidden('token', Request.input('token')) }}
@@ -79,7 +78,7 @@
             <label class="sp-file-input sp:inline-block sp:px-2 sp:py-1.5 sp:text-sm sp:cursor-pointer sp:hover:text-secondary
                          {% if not auth_check() %}sp:grow{% else %}sp:flex-none{% endif %}">
                 <i class="fa-solid fa-paperclip"></i>
-                <span class="sp:hidden sp:md:inline">&nbsp;{{ Lang.get('general.add_attachment') }}</span>
+                <span class="sp:hidden sp:@sm:inline">&nbsp;{{ Lang.get('general.add_attachment') }}</span>
                 <input class="sp-file-upload" type="file" name="files[]"
                        data-url="{{ route('ticket.frontend.attachment.upload') }}" multiple="multiple">
             </label>
@@ -88,7 +87,7 @@
                 <div class="sp-draft-options sp:flex sp:items-stretch sp:min-w-0 {% if draft|default is empty %}sp:hidden{% endif %}">
                     <div class="tox-button-separator"></div>
 
-                    <div class="sp:hidden sp:md:flex sp:items-center sp:truncate">
+                    <div class="sp:hidden sp:@sm:flex sp:items-center sp:truncate">
                         <div class="save-draft sp:px-1.5 sp:py-1 sp:cursor-pointer sp:hover:text-secondary"
                               title="{{ Lang.get('ticket.save_draft') }}">
                             <i class="fa-solid fa-save"></i>
@@ -100,7 +99,7 @@
                             <i class="fa-solid fa-eraser"></i>
                         </div>
 
-                        <div class="draft-success sp-description sp:px-2 sp:text-xs sp:truncate sp:sm:text-sm
+                        <div class="draft-success sp-description sp:px-2 sp:text-sm sp:truncate
                                      {% if draft|default is empty %}sp:hidden{% endif %}">
                             {% if draft|default is not empty %}
                                 {{ Lang.get('ticket.draft_saved', {'time': timeago(draft.updated_at)})|raw }}
@@ -108,7 +107,7 @@
                         </div>
                     </div>
 
-                    <div class="sp-draft-menu sp-dropdown-container sp:relative sp:flex sp:items-center sp:md:hidden">
+                    <div class="sp-draft-menu sp-dropdown-container sp:relative sp:flex sp:items-center sp:@sm:hidden">
                         <div class="sp-action sp:p-2 sp:leading-0 sp:cursor-pointer sp:hover:text-secondary"
                              title="{{ Lang.get('general.draft') }}">
                             <span class="fa-stack sp:text-[0.5rem]">
@@ -163,10 +162,10 @@
 
     <input type="hidden" name="close" value="0" />
 
-    <div class="sp:flex sp:flex-wrap sp:mt-6 sp:sm:flex-nowrap">
-        {{ form_submit(Lang.choice('ticket.post_reply', 1), {'class': 'sp:w-full sp:sm:w-auto', 'disabled': 'disabled'}) }}
+    <div class="sp:flex sp:flex-wrap sp:mt-6 sp:@xs:flex-nowrap">
+        {{ form_submit(Lang.choice('ticket.post_reply', 1), {'class': 'sp:w-full sp:@xs:w-auto', 'disabled': 'disabled'}) }}
 
-        {% set class = 'sp-mark-resolved sp:w-full sp:sm:w-auto sp:mt-4 sp:sm:mt-0 sp:sm:ml-4' %}
+        {% set class = 'sp-mark-resolved sp:w-full sp:@xs:w-auto sp:mt-4 sp:@xs:mt-0 sp:@xs:ml-4' %}
         {% if ticket.status.id == Config.get('settings.default_resolved_status') %}
             {% set class = class ~ ' ' ~ 'sp:hidden' %}
         {% endif %}

@@ -12,7 +12,7 @@
 {% block content %}
     <h2>{{ Lang.choice('general.detail', 2) }}</h2>
 
-    <div class="sp:mb-6 sp:md:p-6 sp:md:pb-0 sp:md:border sp:md:border-secondary sp:md:rounded">
+    <div class="sp:mb-6 sp:@md:p-6 sp:@md:pb-0 sp:@md:border sp:@md:border-secondary sp:@md:rounded">
 
         <div class="sp-form-row">
             <label>{{ Lang.get('ticket.subject') }}</label>
@@ -79,15 +79,6 @@
                 <label>{{ Lang.get('ticket.cc') }}</label>
                 <div class="sp-input-container">
                     {{ implode(", ", record.cc) }}
-                </div>
-            </div>
-        {% endif %}
-
-        {% if record.bcc is not empty %}
-            <div class="sp-form-row">
-                <label>{{ Lang.get('ticket.bcc') }}</label>
-                <div class="sp-input-container">
-                    {{ implode(", ", record.bcc) }}
                 </div>
             </div>
         {% endif %}

@@ -10,8 +10,8 @@
                 <span class="sp-action sp-button sp:px-2">
                     <i class="fa-solid fa-ellipsis-v"></i>
                 </span>
-                <div class="sp-dropdown sp:end-0 sp:md:end-auto">
-                    <ul class="sp:text-end sp:md:text-start">
+                <div class="sp-dropdown sp:end-0 sp:@md:end-auto">
+                    <ul class="sp:text-end sp:@md:text-start">
                         {% if address|default is not empty and not address.is_verified %}
                             <li>
                                 <a class="sp-verify-email-address" data-route="{{ route('user.profile.email.send_verification_email', address.id) }}">

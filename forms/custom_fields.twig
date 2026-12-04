@@ -60,7 +60,7 @@
 
             {% elseif customfield.type == 3 %}
                 {{ form_text('customfield[' ~ customfield.id ~ ']',
-                    customfield.value|default is not empty ? timeWithOffset(customfield.value, false)|date(Config.get('settings.date_format')) : null,
+                    customfield.value|default is not empty and not customfield.encrypted ? timeWithOffset(customfield.value, false)|date(Config.get('settings.date_format')) : null,
                     {'class': 'datepicker sp:w-40', 'placeholder': '&#xf073;', 'disabled': (customfield.value is not empty and customfield.locked ? 'disabled' : null)}) }}
 
             {% elseif customfield.type == 4 %}
@@ -77,9 +77,6 @@
                 {{ form_password('customfield[' ~ customfield.id ~ ']',
                     (customfield.value is not empty and customfield.locked ? {'disabled': 'disabled'} : {})|merge({'autocomplete': 'new-password', 'style': 'min-width: 300px;'}))
                 }}
-                {% if customfield.value is not empty %}
-                    <div class="sp-description">({{ Lang.get('general.only_enter_to_change') }})</div>
-                {% endif %}
 
             {% elseif customfield.type == 7 %}
                 {% for key, option in customfield.options %}
@@ -96,16 +93,10 @@
             {% elseif customfield.type == 8 %}
                 {{ form_text('customfield[' ~ customfield.id ~ ']', customfield.value is not null and not customfield.encrypted ? customfield.value : null,
                     customfield.value is not empty and customfield.locked ? {'disabled': 'disabled'} : {}) }}
-                {% if customfield.value is not null and customfield.encrypted %}
-                    <div class="sp-description">({{ Lang.get('general.only_enter_to_change') }})</div>
-                {% endif %}
 
             {% elseif customfield.type == 9 %}
                 {{ form_editor('customfield[' ~ customfield.id ~ ']', customfield.value is not null and not customfield.encrypted ? customfield.value : null,
                     customfield.value is not empty and customfield.locked ? {'rows': 1, 'class': 'sp:w-full', 'disabled': 'disabled'} : {'rows': 1, 'class': 'sp:w-full'}) }}
-                {% if customfield.value is not null and customfield.encrypted %}
-                    <div class="sp-description">({{ Lang.get('general.only_enter_to_change') }})</div>
-                {% endif %}
 
             {% elseif customfield.type == 10 %}
                 <div class="sp:table">
@@ -128,6 +119,10 @@
                         </div>
                     {% endfor %}
                 </div>
+            {% endif %}
+
+            {% if (customfield.type == 6 and customfield.value is not empty) or (customfield.encrypted and customfield.value is not null) %}
+                <div class="sp-description">({{ Lang.get('general.only_enter_to_change') }})</div>
             {% endif %}
             {% if customfield.purified_description is not empty %}
                 <div class="sp-description">{{ customfield.purified_description|raw }}</div>

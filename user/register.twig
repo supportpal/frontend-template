@@ -19,9 +19,6 @@
         {% if Session.has('social_metadata') %}
             <div class="sp-alert">
                 {{ Lang.get('user.social_linking_register') }}
-                <br /><br />
-                {{ Lang.get('user.already_registered') }}
-                <a href="{{ route('user.login', {'social': 1}) }}">{{ Lang.get('user.login') }} &raquo;</a>
             </div>
         {% else %}
             {% if not socialite_providers.isEmpty() %}

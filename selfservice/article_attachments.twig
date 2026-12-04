@@ -1,9 +1,11 @@
-{% if not article.getAttachments().isEmpty() %}
+{% set attachments = article.getAttachments() %}
+{% if not attachments.isEmpty() %}
     <h4 class="sp:mt-6 sp:mb-0">{{ Lang.choice('general.attachment', 2) }}</h4>
 
     <div class="sp:print:hidden">
         <ul class="sp-attachments">
-            {% for attachment in article.getAttachments() %}
+            {% do attachments.loadMissing('article', 'upload') %}
+            {% for attachment in attachments %}
                 <li data-download-url="{{ attachment.downloadLink(type) }}" data-filename="{{ attachment.original_name }}">
                     <a class="{% if attachment.upload.isPreviewableVideo() or attachment.upload.isPreviewableAudio() or attachment.upload.isPreviewableImage() %}sp-attachment-preview {% endif %}"
                         {% if attachment.upload.isPreviewable() %}

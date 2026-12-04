@@ -9,12 +9,14 @@
 
 {% block content %}
 
-    {{ form_open({'route': 'ticket.frontend.track', 'method': 'post', 'class': 'validate'}) }}
+    {{ form_open({'route': 'ticket.frontend.track', 'method': 'post', 'class': 'validate sp:w-full sp:m-auto sp:@md:w-2/3 sp:@xl:w-1/2'}) }}
+
+        <p class="sp:mb-6">{{ Lang.get('ticket.track_ticket_desc') }}</p>
 
         <div class="sp-form-row">
             {{ form_label('email', Lang.get('general.email')) }}
             <div class="sp-input-container">
-                {{ form_email('email') }}
+                {{ form_email('email', null, {'autofocus': 'autofocus'}) }}
             </div>
         </div>
 
@@ -37,8 +39,17 @@
             {% endif %}
         {% endif %}
 
-        <div class="sp-form-button">
-            {{ form_submit(Lang.get('ticket.view_ticket')) }}
+        <div class="sp-form-row">
+            <label></label>
+            <div class="sp-input-container">
+                {{ form_submit(Lang.get('ticket.track_send_link')) }}
+            </div>
+        </div>
+
+        <hr />
+
+        <div class="sp:text-center">
+            <a href="{{ route('ticket.frontend.ticket.createStep1') }}">{{ Lang.get('core.open_ticket') }}</a>
         </div>
 
     {{ form_close() }}

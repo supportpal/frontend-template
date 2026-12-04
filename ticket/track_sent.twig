@@ -1,0 +1,59 @@
+{% extends parent_template %}
+
+{% block title %}{{ Lang.get('ticket.track_ticket') }}{% endblock %}
+
+{% block breadcrumb %}
+    {{ parent() }}
+    {{ Lang.get('ticket.track_ticket') }}
+{% endblock %}
+
+{% block content %}
+
+    <div class="sp:w-full sp:m-auto sp:@md:w-2/3 sp:@xl:w-1/2">
+
+        <h2>{{ Lang.get('ticket.track_sent') }}</h2>
+
+        <p>{{ Lang.get('ticket.track_sent_desc', {'email': '<strong>' ~ email|e ~ '</strong>', 'number': '<strong>#' ~ number|e ~ '</strong>'})|raw }}</p>
+
+        <div class="sp-alert sp-alert-info">
+            <i class="fa-solid fa-clock"></i>&nbsp; {{ Lang.get('ticket.track_link_expires', {'date': expires_at}) }}
+        </div>
+
+        {{ form_open({'route': 'ticket.frontend.track.resend', 'method': 'post'}) }}
+            {{ form_submit(Lang.get('ticket.track_resend'), resend_in > 0 ? {'id': 'track-resend', 'disabled': 'disabled'} : {'id': 'track-resend'}) }}
+            {% if resend_in > 0 %}
+                <span id="track-resend-wait" class="sp-description sp:ms-3">
+                    {{ Lang.get('ticket.track_resend_wait', {'time': '<span id="track-resend-time">' ~ '%d:%02d'|format(resend_in // 60, resend_in % 60) ~ '</span>'})|raw }}
+                </span>
+            {% endif %}
+        {{ form_close() }}
+
+        <hr />
+
+        <div class="sp:text-center">
+            <a href="{{ route('ticket.frontend.track') }}">{{ Lang.get('ticket.track_change_details') }}</a>
+        </div>
+
+    </div>
+
+{% endblock %}
+
+{% block scripts_footer %}
+    {% if resend_in > 0 %}
+        <script>
+            (function () {
+                var end = Date.now() + {{ resend_in }} * 1000;
+                var timer = setInterval(function () {
+                    var left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+                    $('#track-resend-time').text(Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0'));
+
+                    if (left === 0) {
+                        clearInterval(timer);
+                        $('#track-resend').prop('disabled', false);
+                        $('#track-resend-wait').remove();
+                    }
+                }, 1000);
+            })();
+        </script>
+    {% endif %}
+{% endblock %}

@@ -2,7 +2,7 @@
 <html class="{{ get_template_mode(false) }}" dir="{{ get_template_dir() }}" lang="{{ App.getLocale() }}">
 
 <head>
-    {{ View.fireHook('operator.head_start') }}
+    {{ View.fireHook('frontend.head_start') }}
 
     <meta name="robots" content="noindex" />
     <meta name="timeline-url-id" content="{{ timelineUrlId }}" />
@@ -12,14 +12,14 @@
     {% include 'frontend.' ~ template ~ '.head_common' %}
 
     {{ View.fireHook('frontend.head') }}
-    {{ View.fireHook('operator.head_end') }}
+    {{ View.fireHook('frontend.head_end') }}
 </head>
 
 <body class="sp:bg-secondary sp:text-primary sp:print:bg-primary" data-disable-pace>
 
     {{ View.fireHook('frontend.body_start') }}
 
-    <div class="sp:wrap-break-word sp:xs:px-6 sp:print:p-0">
+    <div class="sp:@container sp:wrap-break-word sp:xs:px-6 sp:print:p-0">
         {{ View.fireHook('frontend.wrapper_start') }}
 
         <div class="sp:mx-auto sp:mt-6 sp:xs:mb-6">
@@ -64,7 +64,7 @@
         {{ View.fireHook('frontend.wrapper_end') }}
     </div>
 
-    {{ View.fireHook('operator.footer') }}
+    {{ View.fireHook('frontend.footer') }}
 
     {% include 'frontend.' ~ template ~ '.footer_common' %}
 
@@ -82,6 +82,7 @@
 
     <script src="{{ asset_rev('resources/assets/dist/ticket-view.js') }}"></script>
     <script>
+        Swal.fire({title: Lang.get('general.loading'), allowOutsideClick: false});
         Swal.showLoading();
         App.extend('FrontendTicketView', new SpTicket.FrontendTicket);
         App.extend('TicketView', new SpTicket.TicketView(
